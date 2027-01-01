@@ -84,13 +84,14 @@ select{font:inherit;font-size:16px;color:inherit;flex:1 1 130px;min-height:46px;
 <section id="edit">
 <div><div class="top"><h2 id="day"></h2><button id="goto">กลับไปวันนี้</button></div><p id="state"></p></div>
 <div id="who" role="group" aria-label="ลงให้ใคร"></div>
+<button id="renp">แก้ชื่อคน</button>
 <div id="chips" role="group" aria-label="สถานที่ทำงาน"></div>
 <form id="form" hidden><input id="name" maxlength="60" autocomplete="off" aria-label="ชื่อ"><input id="short" maxlength="5" autocomplete="off" aria-label="ตัวย่อในปฏิทิน" placeholder="ตัวย่อ เช่น Bnn"><button class="pri" id="ok">เพิ่ม</button><button type="button" id="cancel">ยกเลิก</button><button type="button" class="txt" id="hide">เอาออกจากรายการ</button></form>
 <div id="act"><button data-k="full">เต็มวัน (1)</button><button data-k="half">ครึ่งวัน (0.5)</button><button data-k="more" id="more"></button></div>
 <div id="labs" role="group" aria-label="วันหยุดและวันพิเศษ"></div>
 <form id="lform" hidden><input id="lname" maxlength="40" autocomplete="off" aria-label="ชื่อวันพิเศษ" placeholder="เช่น Company trip, ลาป่วย"><button class="pri">ลงวันพิเศษ</button><button type="button" id="lcancel">ยกเลิก</button></form>
 <button id="week">เติมสัปดาห์นี้ให้เหมือนสัปดาห์ก่อน</button>
-<div class="two"><button class="txt" id="clear">ลบที่ลงไว้</button><button class="txt" id="ren">แก้ชื่อสถานที่</button><button class="txt" id="renp">แก้ชื่อคน</button></div>
+<div class="two"><button class="txt" id="clear">ลบที่ลงไว้</button><button class="txt" id="ren">แก้ชื่อสถานที่</button></div>
 </section>
 <section id="sum"><div class="top"><h2 id="sumh"></h2><button id="copy">คัดลอกสรุป</button></div><div id="rows" style="display:grid;gap:18px"></div>
 <div id="adjs" style="display:grid;gap:4px"></div>
@@ -199,7 +200,7 @@ function render(){
   const noPlace=can&&!v.length,f=S.form||(noPlace?'add':null),isP=f?.startsWith('person:');
   set($('chips'),noPlace?'<p>เริ่มจากใส่ชื่อสถานที่ที่ทำงานก่อน</p>':v.map(p=>`<button data-p="${esc(p.id)}" aria-pressed="${p.id===pk}"><span class="dot" style="background:${pcol(p.id)[0]}"></span>${esc(p.name)}</button>`).join('')+(S.form?'':'<button data-add>+ เพิ่มสถานที่</button>'));
   $('form').hidden=!f;$('ok').textContent=f==='add'?'เพิ่ม':'บันทึกชื่อ';$('ok').disabled=!can;
-  $('name').placeholder=isP?'ชื่อคน':'ชื่อสถานที่ เช่น Banana';$('short').hidden=!!isP;
+  $('name').placeholder=isP?'พิมพ์ชื่อคน':'ชื่อสถานที่ เช่น Banana';$('short').hidden=!!isP;
   $('cancel').hidden=noPlace&&!S.form;$('hide').hidden=!f||f==='add'||isP;
   for(const b of $('act').children){const k=b.dataset.k;b.disabled=!can||!pk;
     b.setAttribute('aria-pressed',!!pk&&(k==='full'?all(x=>x.am===pk&&x.pm===pk):k==='half'&&all(x=>val(x)===.5&&(x.am||x.pm)===pk)))}
@@ -212,7 +213,7 @@ function render(){
   $('lform').hidden=!S.lab;
   $('week').disabled=!can;
   $('clear').hidden=!es.some(some);$('clear').disabled=!can;
-  $('ren').hidden=!pk||!!f;$('renp').hidden=S.who==='all'||!!f||!can;$('renp').textContent='แก้ชื่อ '+person(S.who);
+  $('ren').hidden=!pk||!!f;$('renp').hidden=S.who==='all'||!!S.form||!can;$('renp').textContent=(people.get(S.who)?.name?'แก้ชื่อ ':'ใส่ชื่อแทน ')+person(S.who);$('chips').hidden=!!isP;
   $('sumh').textContent='สรุป'+M[S.m];
   $('copy').hidden=!r.list.length;
   const mx=Math.max(1,...r.list.map(x=>x.t+x.adj));
@@ -274,7 +275,7 @@ function select(k){if(k!==S.sel){S.sel=k;S.pick=picked();for(const p of whos()){
 function jump(){select(T.startsWith(key(S.y,S.m,1).slice(0,7))?T:key(S.y,S.m,1))}
 function move(n){const d=new Date(S.y,S.m+n,1);S.y=d.getFullYear();S.m=d.getMonth();jump()}
 function openForm(f){S.form=f;const p=f&&places.get(f);
-  $('name').value=f?.startsWith('person:')?person(f.slice(7)):p?p.name:'';$('short').value=p?pshort(f):'';render();if(f)$('name').focus()}
+  $('name').value=f?.startsWith('person:')?people.get(f.slice(7))?.name||'':p?p.name:'';$('short').value=p?pshort(f):'';render();if(f)$('name').focus()}
 $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
 $('goto').onclick=()=>select(today());
 const on=(i,fn)=>$(i).onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)fn(b.dataset)};
