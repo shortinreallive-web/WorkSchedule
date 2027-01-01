@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<title>สมุดลงวันทำงาน</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="จดวันทำงานและสรุปยอดรายเดือน ข้อมูลเก็บอยู่ในเครื่องนี้เท่านั้น">
+<meta name="theme-color" content="#c8202c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="วันทำงาน">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1012);--ink:light-dark(#231517,#fbeeee);--mut:light-dark(#6d5a5c,#c4a9ab);--line:light-dark(#eadcdc,#47292d);--soft:light-dark(#fbf1f0,#2b181b);--red:light-dark(#c8202c,#a81c27);--redtxt:light-dark(#b81824,#ff8d92);--blue:light-dark(#1d3f9c,#8fb0ff);--on:light-dark(#fff,#14203f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Anuphan,'Noto Sans Thai',Thonburi,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}
+h2{font-size:21px;line-height:1.3}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:10px;background:var(--soft);padding:6px 14px;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+header{background:var(--red);color:#fff;padding:12px max(16px,calc((100% - 1040px)/2)) 18px}
+header button{background:#0003;color:#fff;min-width:48px;font-size:24px;line-height:1}
+header :focus-visible{outline-color:#fff}
+.nav{display:flex;align-items:center;gap:8px;justify-content:space-between}
+h1{font-size:clamp(24px,7vw,34px);line-height:1.2;text-align:center}
+.tot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:10px}
+.tot b{font-size:48px;line-height:1;font-weight:700}
+.tot p{line-height:1.35;overflow-wrap:anywhere}
+main{max-width:1072px;margin:auto;padding:12px 16px 48px;display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:48px;padding-top:24px}}
+#note{grid-column:1/-1;background:var(--soft);border-radius:10px;padding:12px 14px}
+.wk,#cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.wk{text-align:center;font-size:14px;color:var(--mut);padding-bottom:4px}
+.wk :last-child,#cal .sun{color:var(--redtxt)}
+#cal button{min-height:78px;padding:2px 2px 4px;display:flex;flex-direction:column;gap:3px;align-items:stretch;background:none;border-radius:8px;font-size:17px;font-weight:600;line-height:1.35}
+#cal .now span{background:var(--red);color:#fff;border-radius:99px;min-width:28px;align-self:center}
+#cal .on{box-shadow:inset 0 0 0 2.5px var(--ink)}
+#cal i{display:block;height:22px;border-radius:4px;background:var(--soft);font-style:normal;font-size:13px;line-height:22px;text-align:center;white-space:nowrap;overflow:hidden;letter-spacing:-.02em}
+.adj button{flex:none}
+#cal i.lab{text-overflow:ellipsis;background:none;color:var(--redtxt)}
+.key{font-size:14px;color:var(--mut);margin-top:8px}
+#edit{display:grid;gap:14px;align-content:start}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px}
+#state{color:var(--mut)}
+#chips{display:flex;flex-wrap:wrap;gap:8px}
+#chips button{display:flex;align-items:center;gap:8px;border:2px solid transparent;text-align:start;overflow-wrap:anywhere}
+#chips [aria-pressed=true]{border-color:var(--ink);font-weight:600}
+.dot{flex:none;width:16px;height:16px;border-radius:4px}
+form{display:flex;gap:8px;flex-wrap:wrap}
+input{flex:1 1 160px;min-height:46px;border:1.5px solid var(--mut);border-radius:10px;background:var(--bg);padding:6px 12px;font-size:16px}
+.pri{background:var(--blue);color:var(--on);font-weight:600}
+#act,#who{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#who{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--soft);padding:4px;border-radius:12px}
+#who button{padding:4px;overflow-wrap:anywhere}#who [aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
+#labs{display:flex;flex-wrap:wrap;gap:8px}#labs button{color:var(--redtxt)}#labs [aria-pressed=true]{background:var(--red);color:#fff}
+select{font:inherit;font-size:16px;color:inherit;flex:1 1 130px;min-height:46px;border:1.5px solid var(--mut);border-radius:10px;background:var(--bg);padding:6px 10px}
+.two{display:flex;flex-wrap:wrap;gap:4px 20px}
+.adj{display:flex;justify-content:space-between;align-items:center;gap:8px;overflow-wrap:anywhere}
+#act button{min-height:60px;padding:6px 4px;background:var(--soft);border:2px solid var(--blue);color:var(--blue);font-weight:600;font-size:17px}
+#act #more{grid-column:1/-1}#act [aria-pressed=true]{background:var(--blue);color:var(--on)}
+.txt{background:none;color:var(--redtxt);padding:6px 4px}
+#sum{display:grid;gap:16px;align-content:start}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:end}
+.row strong{overflow-wrap:anywhere}.row b{font-size:24px;line-height:1.2}
+.row small{font-size:14px;color:var(--mut);grid-column:1/-1}
+.bar{grid-column:1/-1;height:12px;border-radius:4px;background:var(--soft);overflow:hidden}
+.bar{display:flex}.bar i{display:block;height:100%}
+#yr{display:grid;align-content:start}
+#yr button,#yrk{display:grid;grid-template-columns:3em repeat(3,minmax(0,1fr));align-items:center;gap:8px;background:none;padding:2px 6px;text-align:start}
+#yrk{padding:0 6px;color:var(--mut);font-size:14px;gap:8px}#yrk span{text-align:right;overflow-wrap:anywhere}#yr button b{text-align:right}
+#yr .on{background:var(--soft);font-weight:700}
+#toast{position:fixed;left:16px;right:16px;bottom:16px;max-width:460px;margin:auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 8px 6px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px}
+#toast button{background:none;text-decoration:underline;font-weight:600}
+</style></head><body>
+<header>
+<div class="nav"><button id="prev" aria-label="เดือนก่อน">‹</button><h1 id="mon">สมุดลงวันทำงาน</h1><button id="next" aria-label="เดือนถัดไป">›</button></div>
+<div class="tot" id="tot"></div>
+</header>
+<main>
+<p id="note" role="status">กำลังโหลดข้อมูล…</p>
+<section aria-label="ปฏิทิน"><div class="wk" aria-hidden="true"><span>จ</span><span>อ</span><span>พ</span><span>พฤ</span><span>ศ</span><span>ส</span><span>อา</span></div><div id="cal"></div><p class="key" id="key"></p></section>
+<section id="edit">
+<div><div class="top"><h2 id="day"></h2><button id="goto">กลับไปวันนี้</button></div><p id="state"></p></div>
+<div id="who" role="group" aria-label="ลงให้ใคร"></div>
+<div id="chips" role="group" aria-label="สถานที่ทำงาน"></div>
+<form id="form" hidden><input id="name" maxlength="60" autocomplete="off" aria-label="ชื่อ"><input id="short" maxlength="5" autocomplete="off" aria-label="ตัวย่อในปฏิทิน" placeholder="ตัวย่อ เช่น Bnn"><button class="pri" id="ok">เพิ่ม</button><button type="button" id="cancel">ยกเลิก</button><button type="button" class="txt" id="hide">เอาออกจากรายการ</button></form>
+<div id="act"><button data-k="full">เต็มวัน (1)</button><button data-k="half">ครึ่งวัน (0.5)</button><button data-k="more" id="more"></button></div>
+<div id="labs" role="group" aria-label="วันหยุดและวันพิเศษ"></div>
+<form id="lform" hidden><input id="lname" maxlength="40" autocomplete="off" aria-label="ชื่อวันพิเศษ" placeholder="เช่น Company trip, ลาป่วย"><button class="pri">ลงวันพิเศษ</button><button type="button" id="lcancel">ยกเลิก</button></form>
+<button id="week">เติมสัปดาห์นี้ให้เหมือนสัปดาห์ก่อน</button>
+<div class="two"><button class="txt" id="clear">ลบที่ลงไว้</button><button class="txt" id="ren">แก้ชื่อสถานที่</button><button class="txt" id="renp">แก้ชื่อคน</button></div>
+</section>
+<section id="sum"><div class="top"><h2 id="sumh"></h2><button id="copy">คัดลอกสรุป</button></div><div id="rows" style="display:grid;gap:18px"></div>
+<div id="adjs" style="display:grid;gap:4px"></div>
+<button id="adjadd">+ เพิ่มยอดตกหล่นจากเดือนก่อน</button>
+<form id="aform" hidden><select id="aplace" aria-label="สถานที่"></select><select id="awho" aria-label="ของใคร"></select><input id="adays" type="number" inputmode="decimal" step="0.5" min="0.5" max="31" value="1" aria-label="จำนวนวัน"><input id="anote" maxlength="120" autocomplete="off" aria-label="หมายเหตุ" placeholder="หมายเหตุ (ไม่ใส่ก็ได้)"><button class="pri">เพิ่มยอด</button><button type="button" id="acancel">ยกเลิก</button></form></section>
+<section><h2 id="yrh" style="margin-bottom:8px"></h2><div id="yrk"></div><div id="yr"></div></section>
+<section id="bak" style="display:grid;gap:12px;align-content:start"><h2>สำรองข้อมูล</h2><p>ข้อมูลอยู่ในเครื่องนี้เครื่องเดียว เก็บไฟล์สำรองไว้ใน Drive หรือส่งเข้าไลน์ตัวเองเดือนละครั้ง</p><p id="last" style="color:var(--mut)"></p><div style="display:flex;flex-wrap:wrap;gap:8px"><button class="pri" id="exp">สำรองข้อมูล</button><button id="imp">นำเข้าไฟล์สำรอง</button></div><input id="file" type="file" accept=".json,application/json,text/plain" hidden aria-label="ไฟล์สำรอง">
+<div id="ask" hidden style="background:var(--soft);border-radius:10px;padding:14px"><p id="askt"></p><div style="display:flex;gap:8px;margin-top:10px"><button class="pri" id="yes">แทนที่ด้วยไฟล์นี้</button><button id="no" style="background:var(--bg)">ไม่นำเข้า</button></div></div></section>
+</main>
+<div id="toast" role="status" hidden><span id="msg"></span><button id="undo">เลิกทำ</button></div>
+<script>
+{
+const $=i=>document.getElementById(i);
+const M='มกราคม กุมภาพันธ์ มีนาคม เมษายน พฤษภาคม มิถุนายน กรกฎาคม สิงหาคม กันยายน ตุลาคม พฤศจิกายน ธันวาคม'.split(' ');
+const MS='ม.ค. ก.พ. มี.ค. เม.ย. พ.ค. มิ.ย. ก.ค. ส.ค. ก.ย. ต.ค. พ.ย. ธ.ค.'.split(' ');
+const D='อาทิตย์ จันทร์ อังคาร พุธ พฤหัสบดี ศุกร์ เสาร์'.split(' ');
+// [พื้น, ตัวหนังสือ] ลำดับห้ามสลับ เพราะสถานที่จำเลขสีไว้
+const C=[['#ffd53d','#2b2000'],['#c41fa8','#fff'],['#2e7d32','#fff'],['#2557c7','#fff'],['#e07a00','#1f1000'],['#6d3fc0','#fff'],['#5fc4e8','#06222e'],['#7a4b2e','#fff']];
+const P=['a','b'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const key=(y,m,d)=>y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+const date=k=>new Date(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8,10));
+const dk=d=>key(d.getFullYear(),d.getMonth(),d.getDate());
+const plus=(k,n)=>{const d=date(k);d.setDate(d.getDate()+n);return dk(d)};
+const today=()=>dk(new Date());
+const S={sel:today(),y:0,m:0,who:'a',pick:null,form:null,lab:false,adj:false};
+const F=['name','short','lname','aplace','awho','adays','anote'];
+let T=S.sel,dayCol=null,placeCol=null,peopleCol=null,adjCol=null,places=new Map(),people=new Map(),adjs=new Map(),okSet=new Set(),dead='',undoFn=null,toastT=0,slow=false;
+const years={};
+const toMonth=k=>{S.y=+k.slice(0,4);S.m=+k.slice(5,7)-1};
+toMonth(S.sel);
+const num=n=>n.toLocaleString('en-US',{maximumFractionDigits:1});
+// เอกสารของคนแรกใช้วันที่ล้วน คนที่สองต่อท้ายด้วย ~b
+const id=(k,p)=>p==='a'?k:k+'~'+p;
+const entry=(k,p)=>years[+k.slice(0,4)]?.days.get(id(k,p))||{am:null,pm:null,lab:''};
+const val=e=>(e.am?.5:0)+(e.pm?.5:0);
+const some=e=>!!(val(e)||e.lab);
+const pname=i=>places.get(i)?.name||'ไม่ทราบชื่อ';
+const pcol=i=>C[(places.get(i)?.c|0)%C.length];
+const person=p=>people.get(p)?.name||(p==='a'?'คนที่ 1':'คนที่ 2');
+const autoShort=n=>{const w=n.split(' ').pop();return w.length>4?w.slice(0,4):w};
+const pshort=i=>places.get(i)?.short||autoShort(pname(i));
+const visible=()=>[...places.values()].filter(p=>!p.hidden).sort((a,b)=>a.at-b.at);
+const whos=()=>S.who==='all'?P:[S.who];
+const loaded=()=>!dead&&okSet.has('places')&&okSet.has('people');
+const ready=()=>loaded()&&!!years[+S.sel.slice(0,4)]?.ok;
+const monday=k=>plus(k,-(date(k).getDay()+6)%7);
+function picked(){
+  const v=visible(),has=i=>v.some(p=>p.id===i);
+  if(has(S.pick))return S.pick;
+  for(const p of whos()){const e=entry(S.sel,p),i=e.am||e.pm;if(has(i))return i}
+  return v[0]?.id||null;
+}
+function monthData(y,m){
+  const pre=key(y,m,1).slice(0,7),mk=()=>({t:0,full:0,half:0,a:0,b:0}),r={a:mk(),b:mk(),ahead:0,by:new Map(),adj:[]};
+  const by=i=>{if(!r.by.has(i))r.by.set(i,{id:i,t:0,a:0,b:0,adj:0});return r.by.get(i)};
+  for(const [k,e] of years[y]?.days||[]){
+    const v=val(e);if(!v||!k.startsWith(pre))continue;
+    const p=k.slice(11)||'a';if(!P.includes(p))continue;
+    r[p].t+=v;v===1?r[p].full++:r[p].half++;if(k.slice(0,10)>T)r.ahead+=v;
+    for(const i of [e.am,e.pm])if(i){const b=by(i);b[p]+=.5;b.t+=.5}
+  }
+  for(const x of adjs.values())if(x.m===pre){r.adj.push(x);by(x.place).adj+=x.days}
+  r.adj.sort((x,z)=>x.at-z.at);
+  r.list=[...r.by.values()].sort((x,z)=>z.t+z.adj-x.t-x.adj);
+  return r;
+}
+function say(e){
+  if(e.lab)return e.lab;
+  if(!val(e))return'ยังไม่ได้ลง';
+  if(e.am===e.pm)return pname(e.am)+' 1';
+  return[e.am,e.pm].filter(Boolean).map(i=>pname(i)+' 0.5').join(' + ');
+}
+const dlabel=k=>{const d=date(k);return`${D[d.getDay()]}ที่ ${d.getDate()} ${MS[d.getMonth()]}`};
+function pill(e){
+  if(e.lab)return`<i class="lab">${esc(e.lab)}</i>`;
+  if(!val(e))return'<i></i>';
+  const x=e.am||e.pm,[bg,fg]=pcol(x);
+  if(e.am&&e.pm&&e.am!==e.pm)return`<i style="background:linear-gradient(90deg,${bg} 50%,${pcol(e.pm)[0]} 50%)"></i>`;
+  return`<i style="background:${bg};color:${fg}">${esc(pshort(x))}${val(e)<1?'½':''}</i>`;
+}
+function set(el,h){if(el._h!==h){el._h=h;el.innerHTML=h}}
+function options(el,list){const v=el.value;set(el,list.map(([i,n])=>`<option value="${esc(i)}">${esc(n)}</option>`).join(''));if(list.some(x=>x[0]===v))el.value=v}
+let calFor='';
+function render(){
+  T=today();
+  const yr=years[S.y],ok=!!yr&&(yr.ok||yr.days.size>0),r=monthData(S.y,S.m),be=S.y+543;
+  $('mon').textContent=M[S.m]+' '+be;
+  set($('tot'),P.map(p=>`<p>${esc(person(p))}<br><b>${ok?num(r[p].t):'–'}</b> วัน<br>${ok?`เต็ม ${r[p].full} · ครึ่ง ${r[p].half}`:''}</p>`).join(''));
+  const first=(new Date(S.y,S.m,1).getDay()+6)%7,n=new Date(S.y,S.m+1,0).getDate(),cid=S.y+'-'+S.m;
+  if(calFor!==cid){calFor=cid;
+    $('cal').innerHTML=Array.from({length:n},(_,i)=>`<button data-d="${key(S.y,S.m,i+1)}"${i?'':` style="grid-column:${first+1}"`}><span>${i+1}</span><div style="display:grid;gap:2px"></div></button>`).join('')}
+  [...$('cal').children].forEach((b,i)=>{
+    const k=b.dataset.d;
+    b.className=[(first+i)%7===6?'sun':'',k===T?'now':'',k===S.sel?'on':''].join(' ');
+    b.setAttribute('aria-pressed',k===S.sel);
+    b.setAttribute('aria-label',dlabel(k)+' '+P.map(p=>person(p)+' '+say(entry(k,p))).join(', '));
+    set(b.lastChild,P.map(p=>pill(entry(k,p))).join(''));
+  });
+  $('key').textContent=`แถวบน ${person('a')} · แถวล่าง ${person('b')} · ½ คือครึ่งวัน`;
+  const pk=picked(),can=ready(),v=visible(),es=whos().map(p=>entry(S.sel,p)),e=es[0],all=f=>es.every(f);
+  $('day').textContent=(S.sel===T?'วันนี้ ':'')+dlabel(S.sel);
+  $('goto').hidden=S.sel===T;
+  set($('state'),can?P.map(p=>`${esc(person(p))}: ${esc(say(entry(S.sel,p)))}`).join('<br>'):'');
+  set($('who'),[...P,'all'].map(p=>`<button data-w="${p}" aria-pressed="${S.who===p}">${p==='all'?'ทั้งคู่':esc(person(p))}</button>`).join(''));
+  const noPlace=can&&!v.length,f=S.form||(noPlace?'add':null),isP=f?.startsWith('person:');
+  set($('chips'),noPlace?'<p>เริ่มจากใส่ชื่อสถานที่ที่ทำงานก่อน</p>':v.map(p=>`<button data-p="${esc(p.id)}" aria-pressed="${p.id===pk}"><span class="dot" style="background:${pcol(p.id)[0]}"></span>${esc(p.name)}</button>`).join('')+(S.form?'':'<button data-add>+ เพิ่มสถานที่</button>'));
+  $('form').hidden=!f;$('ok').textContent=f==='add'?'เพิ่ม':'บันทึกชื่อ';$('ok').disabled=!can;
+  $('name').placeholder=isP?'ชื่อคน':'ชื่อสถานที่ เช่น Banana';$('short').hidden=!!isP;
+  $('cancel').hidden=noPlace&&!S.form;$('hide').hidden=!f||f==='add'||isP;
+  for(const b of $('act').children){const k=b.dataset.k;b.disabled=!can||!pk;
+    b.setAttribute('aria-pressed',!!pk&&(k==='full'?all(x=>x.am===pk&&x.pm===pk):k==='half'&&all(x=>val(x)===.5&&(x.am||x.pm)===pk)))}
+  const more=can&&!!pk&&all(x=>val(x)===.5&&(x.am||x.pm)!==pk);
+  $('more').hidden=!more;$('more').textContent=more?`+ อีกครึ่งวันที่ ${pname(pk)}`:'';
+  const cnt={};for(const x of yr?.days.values()||[])if(x.lab&&x.lab!=='OFF')cnt[x.lab]=(cnt[x.lab]||0)+1;
+  const labs=['OFF',...Object.keys(cnt).sort((x,z)=>cnt[z]-cnt[x]).slice(0,4)];
+  if(e.lab&&!labs.includes(e.lab))labs.push(e.lab);
+  set($('labs'),labs.map(l=>`<button data-l="${esc(l)}" aria-pressed="${all(x=>x.lab===l)}"${can?'':' disabled'}>${esc(l)}</button>`).join('')+(S.lab?'':'<button data-new>+ วันพิเศษ</button>'));
+  $('lform').hidden=!S.lab;
+  $('week').disabled=!can;
+  $('clear').hidden=!es.some(some);$('clear').disabled=!can;
+  $('ren').hidden=!pk||!!f;$('renp').hidden=S.who==='all'||!!f||!can;$('renp').textContent='แก้ชื่อ '+person(S.who);
+  $('sumh').textContent='สรุป'+M[S.m];
+  $('copy').hidden=!r.list.length;
+  const mx=Math.max(1,...r.list.map(x=>x.t+x.adj));
+  set($('rows'),r.list.length?r.list.map(x=>{const c=pcol(x.id)[0];return`<div class="row"><strong>${esc(pname(x.id))}</strong><span><b>${num(x.t+x.adj)}</b> วัน</span><div class="bar"><i style="width:${(x.t+x.adj)/mx*100}%;background:${c}"></i></div><span class="two" style="grid-column:1/-1">${P.map(p=>`<span>${esc(person(p))} <strong>${num(x[p])}</strong></span>`).join('')}${x.adj?`<span>ตกหล่น <strong>+${num(x.adj)}</strong></span>`:''}</span></div>`}).join('')+(r.ahead?`<p>ยอดนี้รวมวันที่ลงไว้ล่วงหน้า ${num(r.ahead)} วัน</p>`:''):`<p>${ok?'ยังไม่มีวันทำงานในเดือนนี้':'กำลังโหลด…'}</p>`);
+  set($('adjs'),r.adj.map(x=>`<div class="adj"><span>ตกหล่น ${esc(pname(x.place))} ของ ${esc(person(x.who))} ${num(x.days)} วัน${x.note?' · '+esc(x.note):''}</span><button class="txt" data-x="${esc(x.id)}">ลบ</button></div>`).join(''));
+  $('adjadd').hidden=S.adj||!v.length;$('aform').hidden=!S.adj;
+  options($('aplace'),v.map(p=>[p.id,p.name]));options($('awho'),P.map(p=>[p,person(p)]));
+  const ms=M.map((_,i)=>monthData(S.y,i));
+  $('yrh').textContent='ทั้งปี '+be;
+  set($('yrk'),`<span></span>${P.map(p=>`<span>${esc(person(p))}</span>`).join('')}<span>รวม</span>`);
+  const row=(a,b)=>[a,b,a+b].map(x=>`<b>${num(x)}</b>`).join(''),sum=p=>ms.reduce((t,x)=>t+x[p].t,0);
+  set($('yr'),ms.map((x,i)=>`<button data-m="${i}" class="${i===S.m?'on':''}"><span>${MS[i]}</span>${row(x.a.t,x.b.t)}</button>`).join('')+`<button disabled style="opacity:1;border-top:2px solid var(--ink);border-radius:0"><span>รวม</span>${row(sum('a'),sum('b'))}</button>`);
+  $('note').hidden=!dead&&!slow&&ok&&loaded();
+  $('note').textContent=dead||(slow?'ยังติดต่อที่เก็บข้อมูลไม่ได้ ข้อมูลที่เห็นอาจไม่ล่าสุด ลองเช็กอินเทอร์เน็ต':'กำลังโหลดข้อมูล…');
+}
+const waits=new Set();
+function wait(k){waits.add(k);setTimeout(()=>{if(waits.has(k)){slow=true;render()}},10000)}
+function got(k){waits.delete(k);if(!waits.size)slow=false}
+function fail(k){got(k);dead='เชื่อมต่อที่เก็บข้อมูลไม่ได้ ปิดหน้านี้แล้วเปิดใหม่อีกครั้ง';render()}
+function openYear(y){
+  if(!dayCol||years[y])return;
+  const o=years[y]={days:new Map(),ok:false};wait(y);
+  dayCol.where('y','==',y).onSnapshot(s=>{
+    o.days=new Map(s.docs.map(d=>[d.id,d.data()]));
+    if(!s.metadata.fromCache){o.ok=true;got(y)}
+    render();
+  },()=>fail(y));
+}
+function listen(k,col,put){wait(k);col.onSnapshot(s=>{put(new Map(s.docs.map(d=>[d.id,{...d.data(),id:d.id}])));
+  if(!s.metadata.fromCache){okSet.add(k);got(k)}render()},()=>fail(k))}
+function toast(t,undo){
+  $('msg').textContent=t;undoFn=undo||null;$('undo').hidden=!undo;$('toast').hidden=false;
+  clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,7000);
+}
+const chain={};
+function write(ref,data){
+  const k=ref.path,go=()=>data?ref.set(data):ref.delete();
+  const p=(chain[k]||Promise.resolve()).catch(()=>{}).then(()=>go().catch(e=>{
+    if(e?.code!=='unavailable')throw e;
+    return new Promise(r=>setTimeout(r,600+Math.random()*600)).then(go)}));
+  chain[k]=p;
+  p.catch(()=>toast('บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง'));
+  return p;
+}
+const clean=e=>({am:e.am||null,pm:e.pm||null,lab:e.lab||''});
+// list: [วันที่, คน, ค่าใหม่]
+const putAll=l=>Promise.all(l.map(([k,p,e])=>write(dayCol.doc(id(k,p)),some(e)?{y:+k.slice(0,4),...clean(e)}:null)));
+function save(list,t){
+  const ch=list.filter(([k,p,e])=>JSON.stringify(clean(entry(k,p)))!==JSON.stringify(clean(e)));
+  if(!ch.length)return;
+  const old=ch.map(([k,p])=>[k,p,clean(entry(k,p))]);
+  putAll(ch).then(()=>toast(t,()=>putAll(old).then(()=>toast('ย้อนกลับแล้ว'),()=>{})),()=>{});
+}
+const saveSel=(fn,t)=>{if(ready())save(whos().map(p=>[S.sel,p,fn(entry(S.sel,p))]),t)};
+const whoName=()=>whos().map(person).join(' และ ');
+const putPlace=(p,c)=>{const n={...p,...c};return write(placeCol.doc(p.id),{name:n.name,short:n.short||'',c:n.c,at:n.at,hidden:!!n.hidden})};
+function select(k){if(k!==S.sel){S.sel=k;S.pick=picked();for(const p of whos()){const e=entry(k,p),i=e.am||e.pm;if(i){S.pick=i;break}}}
+  toMonth(k);const w=monday(k);for(const d of [k,w,plus(w,6),plus(w,-7)])openYear(+d.slice(0,4));render()}
+function jump(){select(T.startsWith(key(S.y,S.m,1).slice(0,7))?T:key(S.y,S.m,1))}
+function move(n){const d=new Date(S.y,S.m+n,1);S.y=d.getFullYear();S.m=d.getMonth();jump()}
+function openForm(f){S.form=f;const p=f&&places.get(f);
+  $('name').value=f?.startsWith('person:')?person(f.slice(7)):p?p.name:'';$('short').value=p?pshort(f):'';render();if(f)$('name').focus()}
+$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
+$('goto').onclick=()=>select(today());
+const on=(i,fn)=>$(i).onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)fn(b.dataset)};
+on('cal',d=>select(d.d));
+on('yr',d=>{S.m=+d.m;jump();scrollTo({top:0})});
+on('who',d=>{S.who=d.w;S.pick=null;if(S.form?.startsWith('person:'))S.form=null;render()});
+on('chips',d=>{if('add'in d)openForm('add');else{S.pick=d.p;S.form=null;render()}});
+on('act',d=>{const p=picked();if(!p)return;
+  saveSel(e=>d.k==='full'?{am:p,pm:p}:d.k==='half'?{am:p,pm:null}:{am:e.am||e.pm,pm:p},`${whoName()}: ${pname(p)} ${d.k==='full'?'1':'0.5'}`)});
+on('labs',d=>{if('new'in d){S.lab=true;render();$('lname').focus()}else saveSel(()=>({lab:d.l}),`${whoName()}: ${d.l}`)});
+$('lcancel').onclick=()=>{S.lab=false;$('lname').value='';render()};
+$('lform').onsubmit=e=>{e.preventDefault();const n=$('lname').value.trim();if(!n||!ready())return;
+  saveSel(()=>({lab:n}),`${whoName()}: ${n}`);$('lname').value='';$('lname').blur();S.lab=false;render()};
+$('week').onclick=()=>{const w=monday(S.sel),l=[];
+  for(let i=0;i<7;i++)for(const p of P){const k=plus(w,i),q=plus(k,-7);
+    if(!years[+k.slice(0,4)]?.ok||!years[+q.slice(0,4)]?.ok)return toast('กำลังโหลดข้อมูล ลองกดอีกครั้ง');
+    const e=entry(q,p);if(!some(entry(k,p))&&(val(e)||e.lab==='OFF'))l.push([k,p,clean(e)])}
+  if(!l.length)return toast('ไม่มีช่องว่างให้เติม หรือสัปดาห์ก่อนยังไม่ได้ลง');
+  save(l,`เติมแล้ว ${l.length} ช่อง`)};
+$('clear').onclick=()=>saveSel(()=>({}),'ลบแล้ว '+whoName());
+$('cancel').onclick=()=>openForm(null);
+$('ren').onclick=()=>openForm(picked());
+$('renp').onclick=()=>openForm('person:'+S.who);
+$('hide').onclick=()=>{const p=places.get(S.form);if(!p||!ready())return;openForm(null);
+  putPlace(p,{hidden:true}).then(()=>toast('เอาออกแล้ว วันที่เคยลงไว้ยังอยู่',()=>putPlace(p,{hidden:false}).catch(()=>{})),()=>{})};
+$('form').onsubmit=e=>{e.preventDefault();
+  const n=$('name').value.trim().replace(/\s+/g,' '),sh=$('short').value.trim(),f=S.form;if(!n||!ready())return;
+  if(f?.startsWith('person:')){write(peopleCol.doc(f.slice(7)),{name:n}).catch(()=>{});return openForm(null)}
+  const same=[...places.values()].find(p=>p.name.toLowerCase()===n.toLowerCase());
+  if(f&&f!=='add'){
+    if(same&&same.id!==f)return toast('มีสถานที่ชื่อนี้อยู่แล้ว');
+    putPlace(places.get(f),{name:n,short:sh}).catch(()=>{});return openForm(null)}
+  if(same){S.pick=same.id;if(same.hidden)putPlace(same,{hidden:false}).catch(()=>{})}
+  else{
+    const use=C.map((_,i)=>[...places.values()].filter(p=>p.c===i).length),c=use.indexOf(Math.min(...use)),ref=placeCol.doc();
+    S.pick=ref.id;write(ref,{name:n,short:sh,c,at:Date.now(),hidden:false}).catch(()=>{})}
+  $('name').blur();openForm(null)};
+$('adjadd').onclick=()=>{S.adj=true;render()};
+$('acancel').onclick=()=>{S.adj=false;render()};
+$('aform').onsubmit=e=>{e.preventDefault();const d=+$('adays').value;if(!(d>0)||!okSet.has('adj')||!$('aplace').value)return;
+  const ref=adjCol.doc();
+  write(ref,{m:key(S.y,S.m,1).slice(0,7),place:$('aplace').value,who:$('awho').value,days:d,note:$('anote').value.trim(),at:Date.now()}).then(()=>toast('เพิ่มยอดตกหล่นแล้ว',()=>write(ref,null).catch(()=>{})),()=>{});
+  $('anote').value='';$('adays').value='1';S.adj=false;render()};
+on('adjs',d=>{const x=adjs.get(d.x);if(!x)return;const{id:i,...o}=x;write(adjCol.doc(i),null).then(()=>toast('ลบยอดตกหล่นแล้ว',()=>write(adjCol.doc(i),o).catch(()=>{})),()=>{})});
+$('undo').onclick=()=>{const f=undoFn;$('toast').hidden=true;undoFn=null;f?.()};
+$('copy').onclick=async()=>{const r=monthData(S.y,S.m);
+  const t=[`สรุปวันทำงาน ${M[S.m]} ${S.y+543}`,'',...r.list.map(x=>`${pname(x.id)}: ${num(x.t+x.adj)} วัน (${P.map(p=>person(p)+' '+num(x[p])).join(' / ')}${x.adj?' / ตกหล่น +'+num(x.adj):''})`),'',...P.map(p=>`${person(p)} รวม ${num(r[p].t)} วัน`),...r.adj.filter(x=>x.note).map(x=>'* '+x.note)].join('\n');
+  try{await navigator.clipboard.writeText(t);toast('คัดลอกแล้ว เอาไปวางในแชตได้เลย')}catch{toast('คัดลอกไม่ได้ในหน้านี้')}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;const n=today();if(n!==T&&S.sel===T)select(n);else render()});
+// ---- ที่เก็บข้อมูลในเครื่อง (localStorage) ----
+const KEY='worklog-v1',BK='worklog-last-backup',LISTS=['days','places','people','adj'];
+const blank=()=>({days:{},places:{},people:{},adj:{}});
+let store=blank(),subs=[];
+const isObj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+const str=(x,n)=>String(x??'').slice(0,n);
+function check(d){
+  if(!isObj(d)||!isObj(d.days)||!isObj(d.places))throw new Error('format');
+  const o=blank(),ref=x=>typeof x==='string'&&Object.hasOwn(d.places,x)?x:null;
+  for(const [k,p] of Object.entries(d.places))if(isObj(p))o.places[k]={name:str(p.name,60),short:str(p.short,5),c:Math.abs(p.c|0),at:+p.at||0,hidden:!!p.hidden};
+  for(const [k,e] of Object.entries(d.days))if(/^\d{4}-\d\d-\d\d(~b)?$/.test(k)&&isObj(e))o.days[k]={y:+k.slice(0,4),am:ref(e.am),pm:ref(e.pm),lab:str(e.lab,40)};
+  for(const k of P)if(isObj(d.people?.[k]))o.people[k]={name:str(d.people[k].name,60)};
+  for(const [k,x] of Object.entries(d.adj||{}))if(isObj(x)&&ref(x.place)&&+x.days>0&&/^\d{4}-\d\d$/.test(x.m))o.adj[k]={m:x.m,place:x.place,who:x.who==='b'?'b':'a',days:+x.days,note:str(x.note,120),at:+x.at||0};
+  return o;
+}
+function load(){const t=localStorage.getItem(KEY);store=t?check(JSON.parse(t)):blank()}
+function commit(next){localStorage.setItem(KEY,JSON.stringify(next));store=next;emit()}
+const emit=()=>subs.forEach(f=>f());
+function table(name,f){return{
+  where:(a,_,v)=>table(name,x=>x[a]===v),
+  onSnapshot(fn){const go=()=>fn({docs:Object.entries(store[name]).filter(([,v])=>!f||f(v)).map(([i,v])=>({id:i,data:()=>v})),metadata:{fromCache:false}});subs.push(go);go()},
+  doc(i=Date.now().toString(36)+Math.random().toString(36).slice(2,8)){
+    const put=v=>{const t={...store[name]};if(v)t[i]=v;else delete t[i];commit({...store,[name]:t})};
+    return{id:i,path:name+'/'+i,set:async v=>put(v),delete:async()=>put(null)}}}}
+// เปิดไว้สองแท็บ: ใช้ข้อมูลล่าสุดเสมอ
+addEventListener('storage',e=>{if(e.key===KEY){try{load();emit()}catch{}}});
+function showLast(){let t=null;try{t=localStorage.getItem(BK)}catch{}
+  $('last').textContent=t?'สำรองล่าสุด '+dlabel(t)+' '+(+t.slice(0,4)+543):'ยังไม่เคยสำรอง'}
+$('exp').onclick=async()=>{
+  const name='worklog-'+today()+'.json',f=new File([JSON.stringify({app:'worklog',v:1,saved:today(),data:store})],name,{type:'application/json'});
+  try{
+    if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});
+    else{const a=document.createElement('a'),u=URL.createObjectURL(f);a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+    try{localStorage.setItem(BK,today())}catch{}
+    showLast();toast('สำรองข้อมูลแล้ว');
+  }catch(e){if(e?.name!=='AbortError')toast('สำรองไม่สำเร็จ ลองใหม่อีกครั้ง')}};
+let incoming=null;
+const count=d=>Object.values(d.days).filter(some).length;
+$('imp').onclick=()=>$('file').click();
+$('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f)return;
+  try{const j=JSON.parse(await f.text());if(j.app!=='worklog')throw 0;incoming=check(j.data)}catch{incoming=null;$('ask').hidden=true;return toast('ไฟล์นี้ไม่ใช่ไฟล์สำรองของสมุดนี้')}
+  if(!count(store)&&!Object.keys(store.places).length)return apply();
+  $('askt').textContent=`ไฟล์นี้มี ${count(incoming)} รายการ ในเครื่องมีอยู่ ${count(store)} รายการ ข้อมูลในเครื่องจะถูกแทนที่ทั้งหมด`;$('ask').hidden=false};
+function apply(){const old=store,n=incoming;incoming=null;$('ask').hidden=true;if(!n)return;
+  try{commit(n);toast(`นำเข้าแล้ว ${count(n)} รายการ`,()=>{try{commit(old);toast('ย้อนกลับแล้ว')}catch{toast('ย้อนกลับไม่สำเร็จ')}})}catch{toast('บันทึกไม่สำเร็จ พื้นที่ในเครื่องอาจเต็ม')}}
+$('yes').onclick=apply;$('no').onclick=()=>{incoming=null;$('ask').hidden=true};
+try{
+  load();showLast();
+  dayCol=table('days');placeCol=table('places');peopleCol=table('people');adjCol=table('adj');
+  listen('places',placeCol,m=>places=m);listen('people',peopleCol,m=>people=m);listen('adj',adjCol,m=>adjs=m);
+  select(S.sel);
+  navigator.storage?.persist?.().catch(()=>{});
+}catch{dead='เปิดข้อมูลในเครื่องไม่ได้ ถ้าใช้โหมดส่วนตัวหรือเปิดจากในไลน์ ให้เปิดด้วย Safari หรือ Chrome แทน';render()}
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script></body></html>
