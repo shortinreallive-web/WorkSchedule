@@ -71,6 +71,13 @@ select{font:inherit;font-size:16px;color:inherit;flex:1 1 130px;min-height:46px;
 #yr button,#yrk{display:grid;grid-template-columns:3em repeat(3,minmax(0,1fr));align-items:center;gap:8px;background:none;padding:2px 6px;text-align:start}
 #yrk{padding:0 6px;color:var(--mut);font-size:14px;gap:8px}#yrk span{text-align:right;overflow-wrap:anywhere}#yr button b{text-align:right}
 #yr .on{background:var(--soft);font-weight:700}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#remind{grid-column:1/-1;background:#ffd53d;color:#2b2000;border-radius:10px;padding:14px;display:grid;gap:10px}
+#remind button{background:#fff8;color:inherit}#remind .pri{background:#2b2000;color:#fff}
+dialog{border:0;border-radius:14px;padding:12px;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--bg);color:var(--ink);overflow:auto}
+dialog::backdrop{background:#000a}
+dialog img{display:block;width:100%;border-radius:8px;border:1px solid var(--line)}
+dialog p{margin:10px 0;font-size:15px}dialog .pair{position:sticky;bottom:0;background:var(--bg)}
 #toast{position:fixed;left:16px;right:16px;bottom:16px;max-width:460px;margin:auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 8px 6px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px}
 #toast button{background:none;text-decoration:underline;font-weight:600}
 </style></head><body>
@@ -79,6 +86,7 @@ select{font:inherit;font-size:16px;color:inherit;flex:1 1 130px;min-height:46px;
 <div class="tot" id="tot"></div>
 </header>
 <main>
+<div id="remind" role="status" hidden><p id="remt"></p><div class="pair"><button class="pri" id="remgo">สำรองเลย</button><button id="remno">ไว้ทีหลัง</button></div></div>
 <p id="note" role="status">กำลังโหลดข้อมูล…</p>
 <section aria-label="ปฏิทิน"><div class="wk" aria-hidden="true"><span>จ</span><span>อ</span><span>พ</span><span>พฤ</span><span>ศ</span><span>ส</span><span>อา</span></div><div id="cal"></div><p class="key" id="key"></p></section>
 <section id="edit">
@@ -93,7 +101,7 @@ select{font:inherit;font-size:16px;color:inherit;flex:1 1 130px;min-height:46px;
 <button id="week">เติมสัปดาห์นี้ให้เหมือนสัปดาห์ก่อน</button>
 <div class="two"><button class="txt" id="clear">ลบที่ลงไว้</button><button class="txt" id="ren">แก้ชื่อสถานที่</button></div>
 </section>
-<section id="sum"><div class="top"><h2 id="sumh"></h2><button id="copy">คัดลอกสรุป</button></div><div id="rows" style="display:grid;gap:18px"></div>
+<section id="sum"><h2 id="sumh"></h2><div class="pair" id="out"><button class="pri" id="pic">สรุปเป็นรูปภาพ</button><button id="copy">คัดลอกข้อความ</button></div><div id="rows" style="display:grid;gap:18px"></div>
 <div id="adjs" style="display:grid;gap:4px"></div>
 <button id="adjadd">+ เพิ่มยอดตกหล่นจากเดือนก่อน</button>
 <form id="aform" hidden><select id="aplace" aria-label="สถานที่"></select><select id="awho" aria-label="ของใคร"></select><input id="adays" type="number" inputmode="decimal" step="0.5" min="0.5" max="31" value="1" aria-label="จำนวนวัน"><input id="anote" maxlength="120" autocomplete="off" aria-label="หมายเหตุ" placeholder="หมายเหตุ (ไม่ใส่ก็ได้)"><button class="pri">เพิ่มยอด</button><button type="button" id="acancel">ยกเลิก</button></form></section>
@@ -101,6 +109,7 @@ select{font:inherit;font-size:16px;color:inherit;flex:1 1 130px;min-height:46px;
 <section id="bak" style="display:grid;gap:12px;align-content:start"><h2>สำรองข้อมูล</h2><p>ข้อมูลอยู่ในเครื่องนี้เครื่องเดียว เก็บไฟล์สำรองไว้ใน Drive หรือส่งเข้าไลน์ตัวเองเดือนละครั้ง</p><p id="last" style="color:var(--mut)"></p><div style="display:flex;flex-wrap:wrap;gap:8px"><button class="pri" id="exp">สำรองข้อมูล</button><button id="imp">นำเข้าไฟล์สำรอง</button></div><input id="file" type="file" accept=".json,application/json,text/plain" hidden aria-label="ไฟล์สำรอง">
 <div id="ask" hidden style="background:var(--soft);border-radius:10px;padding:14px"><p id="askt"></p><div style="display:flex;gap:8px;margin-top:10px"><button class="pri" id="yes">แทนที่ด้วยไฟล์นี้</button><button id="no" style="background:var(--bg)">ไม่นำเข้า</button></div></div></section>
 </main>
+<dialog id="dlg" aria-label="รูปสรุป"><img id="img" alt=""><p id="dmsg">กดส่งหรือบันทึกด้านล่าง หรือแตะค้างที่รูปเพื่อบันทึก</p><div class="pair"><button class="pri" id="send">ส่ง / บันทึกรูป</button><button id="dclose">ปิด</button></div></dialog>
 <div id="toast" role="status" hidden><span id="msg"></span><button id="undo">เลิกทำ</button></div>
 <script>
 {
@@ -215,7 +224,7 @@ function render(){
   $('clear').hidden=!es.some(some);$('clear').disabled=!can;
   $('ren').hidden=!pk||!!f;$('renp').hidden=S.who==='all'||!!S.form||!can;$('renp').textContent=(people.get(S.who)?.name?'แก้ชื่อ ':'ใส่ชื่อแทน ')+person(S.who);$('chips').hidden=!!isP;
   $('sumh').textContent='สรุป'+M[S.m];
-  $('copy').hidden=!r.list.length;
+  $('out').hidden=!r.list.length;
   const mx=Math.max(1,...r.list.map(x=>x.t+x.adj));
   set($('rows'),r.list.length?r.list.map(x=>{const c=pcol(x.id)[0];return`<div class="row"><strong>${esc(pname(x.id))}</strong><span><b>${num(x.t+x.adj)}</b> วัน</span><div class="bar"><i style="width:${(x.t+x.adj)/mx*100}%;background:${c}"></i></div><span class="two" style="grid-column:1/-1">${P.map(p=>`<span>${esc(person(p))} <strong>${num(x[p])}</strong></span>`).join('')}${x.adj?`<span>ตกหล่น <strong>+${num(x.adj)}</strong></span>`:''}</span></div>`}).join('')+(r.ahead?`<p>ยอดนี้รวมวันที่ลงไว้ล่วงหน้า ${num(r.ahead)} วัน</p>`:''):`<p>${ok?'ยังไม่มีวันทำงานในเดือนนี้':'กำลังโหลด…'}</p>`);
   set($('adjs'),r.adj.map(x=>`<div class="adj"><span>ตกหล่น ${esc(pname(x.place))} ของ ${esc(person(x.who))} ${num(x.days)} วัน${x.note?' · '+esc(x.note):''}</span><button class="txt" data-x="${esc(x.id)}">ลบ</button></div>`).join(''));
@@ -324,9 +333,9 @@ $('undo').onclick=()=>{const f=undoFn;$('toast').hidden=true;undoFn=null;f?.()};
 $('copy').onclick=async()=>{const r=monthData(S.y,S.m);
   const t=[`สรุปวันทำงาน ${M[S.m]} ${S.y+543}`,'',...r.list.map(x=>`${pname(x.id)}: ${num(x.t+x.adj)} วัน (${P.map(p=>person(p)+' '+num(x[p])).join(' / ')}${x.adj?' / ตกหล่น +'+num(x.adj):''})`),'',...P.map(p=>`${person(p)} รวม ${num(r[p].t)} วัน`),...r.adj.filter(x=>x.note).map(x=>'* '+x.note)].join('\n');
   try{await navigator.clipboard.writeText(t);toast('คัดลอกแล้ว เอาไปวางในแชตได้เลย')}catch{toast('คัดลอกไม่ได้ในหน้านี้')}};
-document.addEventListener('visibilitychange',()=>{if(document.hidden)return;const n=today();if(n!==T&&S.sel===T)select(n);else render()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;const n=today();if(n!==T&&S.sel===T)select(n);else render();showLast()});
 // ---- ที่เก็บข้อมูลในเครื่อง (localStorage) ----
-const KEY='worklog-v1',BK='worklog-last-backup',LISTS=['days','places','people','adj'];
+const KEY='worklog-v1',BK='worklog-last-backup',FIRST='worklog-first-use',SNOOZE='worklog-snooze',LISTS=['days','places','people','adj'];
 const blank=()=>({days:{},places:{},people:{},adj:{}});
 let store=blank(),subs=[];
 const isObj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
@@ -342,7 +351,7 @@ function check(d){
 }
 function load(){const t=localStorage.getItem(KEY);store=t?check(JSON.parse(t)):blank()}
 function commit(next){localStorage.setItem(KEY,JSON.stringify(next));store=next;emit()}
-const emit=()=>subs.forEach(f=>f());
+const emit=()=>{subs.forEach(f=>f());showLast()};
 function table(name,f){return{
   where:(a,_,v)=>table(name,x=>x[a]===v),
   onSnapshot(fn){const go=()=>fn({docs:Object.entries(store[name]).filter(([,v])=>!f||f(v)).map(([i,v])=>({id:i,data:()=>v})),metadata:{fromCache:false}});subs.push(go);go()},
@@ -351,16 +360,70 @@ function table(name,f){return{
     return{id:i,path:name+'/'+i,set:async v=>put(v),delete:async()=>put(null)}}}}
 // เปิดไว้สองแท็บ: ใช้ข้อมูลล่าสุดเสมอ
 addEventListener('storage',e=>{if(e.key===KEY){try{load();emit()}catch{}}});
-function showLast(){let t=null;try{t=localStorage.getItem(BK)}catch{}
-  $('last').textContent=t?'สำรองล่าสุด '+dlabel(t)+' '+(+t.slice(0,4)+543):'ยังไม่เคยสำรอง'}
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{}return null};
+// เตือนเมื่อครบ 30 วันจากการสำรองล่าสุด หรือจากวันแรกที่มีข้อมูลถ้ายังไม่เคยสำรอง
+function showLast(){
+  const t=ls(BK),now=today(),has=Object.values(store.days).some(some);
+  if(has&&!ls(FIRST))ls(FIRST,now);
+  const days=Math.round((date(now)-date(t||ls(FIRST)||now))/864e5);
+  $('last').textContent=t?'สำรองล่าสุด '+dlabel(t)+' '+(+t.slice(0,4)+543):'ยังไม่เคยสำรอง';
+  $('remt').textContent=t?`ไม่ได้สำรองข้อมูลมา ${days} วันแล้ว ถ้าเครื่องหาย วันทำงานที่ลงไว้จะหายด้วย`:'ยังไม่เคยสำรองข้อมูลเลย ถ้าเครื่องหาย วันทำงานที่ลงไว้จะหายด้วย';
+  $('remind').hidden=!has||days<30||(ls(SNOOZE)||'')>now}
+$('remno').onclick=()=>{ls(SNOOZE,plus(today(),3));$('remind').hidden=true;toast('จะเตือนอีกครั้งใน 3 วัน')};
+$('remgo').onclick=()=>$('exp').onclick();
+async function deliver(f){
+  if(navigator.canShare?.({files:[f]}))return navigator.share({files:[f]});
+  const a=document.createElement('a'),u=URL.createObjectURL(f);a.href=u;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000)}
 $('exp').onclick=async()=>{
   const name='worklog-'+today()+'.json',f=new File([JSON.stringify({app:'worklog',v:1,saved:today(),data:store})],name,{type:'application/json'});
   try{
-    if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});
-    else{const a=document.createElement('a'),u=URL.createObjectURL(f);a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000)}
-    try{localStorage.setItem(BK,today())}catch{}
+    await deliver(f);ls(BK,today());
     showLast();toast('สำรองข้อมูลแล้ว');
   }catch(e){if(e?.name!=='AbortError')toast('สำรองไม่สำเร็จ ลองใหม่อีกครั้ง')}};
+// ---- รูปสรุป ----
+async function picture(){
+  const y=S.y,m=S.m,r=monthData(y,m),W=1080,X=40,NW=112,CW=(W-X*2-NW)/7,RH=42,DH=40,WH=DH+RH*2+14,
+    first=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate(),weeks=Math.ceil((first+n)/7),
+    HEAD=236,CAL=HEAD+56,SUM=CAL+weeks*WH+34,notes=r.adj.filter(x=>x.note),H=SUM+62+r.list.length*92+notes.length*36+30;
+  const FF="Anuphan,'Noto Sans Thai',Thonburi,sans-serif",font=(w,z)=>w+' '+z+'px '+FF;
+  const text=[...P.map(person),...r.list.map(x=>pname(x.id)),'กขA1½'].join('');
+  await Promise.race([Promise.all([500,600,700].map(w=>document.fonts.load(font(w,30),text))).catch(()=>{}),new Promise(z=>setTimeout(z,2500))]);
+  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  const put=(t,x,y,o={})=>{let z=o.z||28;const w=o.w||600;g.font=font(w,z);
+    while(o.max&&z>14&&g.measureText(t).width>o.max)g.font=font(w,--z);
+    if(o.max&&g.measureText(t).width>o.max){while(t&&g.measureText(t+'…').width>o.max)t=t.slice(0,-1);t+='…'}
+    g.fillStyle=o.c||'#231517';g.textAlign=o.a||'left';g.textBaseline='middle';g.fillText(t,x,y)};
+  const box=(x,y,w,h,col,q=7)=>{g.fillStyle=col;g.beginPath();g.moveTo(x+q,y);g.arcTo(x+w,y,x+w,y+h,q);g.arcTo(x+w,y+h,x,y+h,q);g.arcTo(x,y+h,x,y,q);g.arcTo(x,y,x+w,y,q);g.fill()};
+  g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#c8202c';g.fillRect(0,0,W,HEAD);
+  put(M[m]+' '+(y+543),X,58,{z:50,w:700,c:'#fff'});
+  P.forEach((p,i)=>{const x=X+i*(W-X*2)/2,t=num(r[p].t);
+    put(person(p),x,120,{z:30,c:'#fff',max:460});put(t,x,182,{z:74,w:700,c:'#fff'});
+    const w=g.measureText(t).width;put('วัน',x+w+14,194,{z:30,c:'#fff'});put(`เต็ม ${r[p].full} · ครึ่ง ${r[p].half}`,x+w+80,194,{z:28,w:500,c:'#fff'})});
+  'จ อ พ พฤ ศ ส อา'.split(' ').forEach((d,i)=>put(d,X+NW+CW*(i+.5),HEAD+32,{z:26,w:500,a:'center',c:i===6?'#b81824':'#6d5a5c'}));
+  for(let w=0;w<weeks;w++){const top=CAL+w*WH;g.fillStyle='#eadcdc';g.fillRect(X,top-5,W-X*2,2);
+    P.forEach((p,i)=>put(person(p),X,top+DH+RH*i+19,{z:24,max:NW-10}))}
+  for(let d=1;d<=n;d++){const q=first+d-1,x=X+NW+CW*(q%7),top=CAL+Math.floor(q/7)*WH,k=key(y,m,d);
+    put(String(d),x+CW/2,top+20,{z:28,w:700,a:'center',c:q%7===6?'#b81824':'#231517'});
+    P.forEach((p,i)=>{const e=entry(k,p),bx=x+3,by=top+DH+RH*i,bw=CW-6,bh=RH-4,o={z:23,a:'center',max:bw-10};
+      if(e.lab)return put(e.lab,x+CW/2,by+bh/2+1,{...o,max:CW-4,c:'#b81824'});
+      if(!val(e))return box(bx,by,bw,bh,'#fbf1f0');
+      if(e.am&&e.pm&&e.am!==e.pm)return[e.am,e.pm].forEach((s,j)=>{const hw=bw/2-1;box(bx+j*(hw+2),by,hw,bh,pcol(s)[0]);put(pshort(s)+'½',bx+j*(hw+2)+hw/2,by+bh/2+1,{...o,z:20,max:hw-6,c:pcol(s)[1]})});
+      const s=e.am||e.pm;box(bx,by,bw,bh,pcol(s)[0]);put(pname(s)+(val(e)<1?' ½':''),x+CW/2,by+bh/2+1,{...o,c:pcol(s)[1]})})}
+  put('สรุปตามที่ทำงาน',X,SUM+16,{z:34,w:700});
+  r.list.forEach((x,i)=>{const t=SUM+56+i*92;box(X,t+8,26,26,pcol(x.id)[0]);
+    put(pname(x.id),X+42,t+21,{z:32,w:700,max:640});put(num(x.t+x.adj)+' วัน',W-X,t+21,{z:38,w:700,a:'right'});
+    put(P.map(p=>person(p)+' '+num(x[p])).join('   ')+(x.adj?'   ตกหล่น +'+num(x.adj):''),X+42,t+58,{z:26,w:500,c:'#6d5a5c',max:900})});
+  notes.forEach((x,i)=>put('* '+x.note,X,SUM+76+r.list.length*92+i*36,{z:25,w:500,c:'#b81824',max:W-X*2}));
+  const b=await new Promise(z=>c.toBlob(z,'image/png'));if(!b)throw new Error('canvas');
+  return new File([b],'worklog-'+key(y,m,1).slice(0,7)+'.png',{type:'image/png'});
+}
+let shot=null,shotUrl='';const hint=$('dmsg').textContent;
+$('pic').onclick=async()=>{$('pic').disabled=true;
+  try{shot=await picture();URL.revokeObjectURL(shotUrl);shotUrl=URL.createObjectURL(shot);$('img').src=shotUrl;$('img').alt='รูปสรุปวันทำงาน '+$('mon').textContent;$('dmsg').textContent=hint;$('dlg').showModal()}
+  catch{toast('สร้างรูปไม่สำเร็จ ลองใหม่อีกครั้ง')}
+  $('pic').disabled=false};
+$('dclose').onclick=()=>$('dlg').close();
+$('send').onclick=async()=>{try{await deliver(shot);$('dlg').close();toast('ส่งรูปแล้ว')}catch(e){if(e?.name!=='AbortError')$('dmsg').textContent='ส่งไม่สำเร็จ แตะค้างที่รูปแล้วเลือกบันทึกแทน'}};
 let incoming=null;
 const count=d=>Object.values(d.days).filter(some).length;
 $('imp').onclick=()=>$('file').click();
